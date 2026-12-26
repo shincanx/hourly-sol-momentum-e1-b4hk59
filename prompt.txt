@@ -1,0 +1,37 @@
+Bounty: Hourly Solana Trading Bot Sprint (Dec 26)
+Slug: u-anhtan7d123-hourly-solana-trading-bb48c7e2
+Deadline: 2026-12-28T00:00Z
+Brief: Free-entry, GitHub-backed, paid top 10. Deterministic hourly-bars
+trading bot (bars-replay/v1, solana-bars-1h, bars-forward-72h) over
+FARTCOIN, JITOSOL, POPCAT, RAY, SOL, WETH, WIF. Ranked by Net PnL on the
+final 72h window after the deadline; must beat buy-and-hold; at least 8
+trades; max drawdown 25%; two runs byte-identical; offline sandbox.
+
+Entry e1 concept: momentum rotation with a regime cash gate.
+Volatility-normalised multi-lookback (3h/6h/12h) relative-strength
+ranking; exposure tiers by breadth + median 12h/24h trend (96% top-4 in
+a broad confirmed uptrend, 60% top-3 moderate, 22% top-2 weak bounce,
+10% top-2 probe otherwise); 22% per-asset cap; rebalance every 6 bars
+only on target drift >= 0.30 with incumbent hysteresis; hourly 2.5%
+per-position stop; 3% equity-drawdown brake; minimum-trades probe
+safeguard late in the window.
+
+Local metrics (kit dev window, 136 hourly bars, broad downtrend;
+buy-and-hold approx -$880 on $10,000; dev paid-zone reference given by
+coordinator: top approx 3142, rank 10 approx 1473):
+- Naive momentum top-4 6/12/24h, no cash gate, rebalance 4h: -$564 sim.
+- Top-1/2/3 vs top-4, short (3/6/12h) vs long (12/24/48h) lookbacks,
+  cash-gate on/off, rebalance 1-12h, drift, caps, stops: iterated in a
+  harness-faithful simulator plus rolling 72h slices and seeded
+  synthetic regimes (up/slow-up/down/range/crash-rebound/chop).
+- Chosen robust set (strict breadth/trend gate, 6-bar rebalance, drift
+  0.30, cap 22%): exact kit grade-local (process driver) Net PnL
+  -$78.16, 22 trades, max drawdown 1.63%, compliant, deterministic
+  (two runs identical). Synthetic medians approx: up +$779, slow-up
+  +$94, down -$149, range -$149, crash-rebound +$651, chop -$269;
+  beat buy-and-hold in 64/144 synthetic tapes (mostly down/crash tapes,
+  where cash preservation wins; in strong up tapes it participates but
+  typically trails buy-and-hold due to regime-confirmation lag).
+- Honest gap: dev PnL is far below the stated dev paid zone
+  (1473/3142); this entry deliberately prioritises final-window
+  robustness and capital preservation over dev-window overfitting.
